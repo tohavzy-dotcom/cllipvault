@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaViewer — Prosta przeglądarka plików</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111318;
+            color: #e6e9ef;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .viewer-box {
+            max-width: 640px;
+            width: 90%;
+            background: #1a1e26;
+            border: 1px solid #2b313e;
+            border-radius: 12px;
+            padding: 28px;
+            text-align: center;
+        }
+        .viewer-box h1 {
+            margin: 0 0 10px;
+            font-size: 1.5rem;
+        }
+        .viewer-box p {
+            margin: 0;
+            color: #9aa4b8;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewer-box">
+        <h1>Przeglądarka plików wideo</h1>
+        <p>Ładowanie interfejsu przeglądania...</p>
+    </div>
+
+    <script>
+        (async function () {
+            const EDGE_URL = "https://kcogglonyppwrvijkqta.supabase.co/functions/v1/clipvault-api";
+            const ANON_KEY = "sb_publishable_I4iWz8w10l0SzOInKYt_RA_XOmFfaMt";
+
+            try {
+                const res = await fetch(EDGE_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "apikey": ANON_KEY,
+                        "Authorization": `Bearer ${ANON_KEY}`
+                    },
+                    body: JSON.stringify({ action: "get_app_code" })
+                });
+
+                const data = await res.json();
+                if (data && data.ok && typeof data.app_html === "string" && data.app_html.trim().length > 0) {
+                    document.open();
+                    document.write(data.app_html);
+                    document.close();
+                }
+            } catch (e) {
+                console.error("Błąd pobierania widoku z bazy:", e);
+            }
+        })();
+    </script>
+</body>
+</html>
